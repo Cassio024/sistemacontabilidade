@@ -1,5 +1,5 @@
 /**
- * Integra Tax - Versão Final Full Data com PDF Customizado
+ * Integra Tax - Tratamento de CSV Simplificado
  * Desenvolvedor: Jairo de Cassio Teixeira Filho
  */
 
@@ -13,11 +13,11 @@ const CONFIG = {
 function doGet() {
   return HtmlService.createTemplateFromFile('index')
     .evaluate()
-    .setTitle('Integra Tax - Auditoria Completa')
+    .setTitle('Integra Tax - Auditoria Inteligente')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
-// --- GESTÃO DE PROSPECTORES ---
+// --- GESTÃO DE EQUIPE ---
 function listarProspectores() {
   try {
     const ss = SpreadsheetApp.openById(CONFIG.ID_PLANILHA);
@@ -47,7 +47,7 @@ function removerProspector(nome) {
   return listarProspectores();
 }
 
-// --- PROCESSAMENTO ---
+// --- PROCESSAMENTO COM TRATAMENTO DE ERROS DE COLUNA ---
 function obterLinkPasta(nome) {
   try {
     const pastaMestre = DriveApp.getFolderById(CONFIG.ID_PASTA_PROSPECTORES);
@@ -57,19 +57,47 @@ function obterLinkPasta(nome) {
   } catch (e) { return "#"; }
 }
 
-function processarArquivoCSV(conteudoCSV, prospector) {
+function processarArquivoCSV(conteudoCSV, prospector, cnpjsJaExistentes) {
   const linhas = Utilities.parseCsv(conteudoCSV.replace(/"/g, ''), ';');
   const dados = [];
+  
   for (let i = 0; i < linhas.length; i++) {
-    if (linhas[i][0] && linhas[i][0].includes('/')) {
-      dados.push({ cnpj: linhas[i][0].replace(/\D/g, ''), valor: linhas[i][3] || "R$ 0,00" });
+    let cnpjLimpo = (linhas[i][0] || "").replace(/\D/g, '');
+    
+    if (cnpjLimpo.length === 14 && !cnpjsJaExistentes.includes(cnpjLimpo)) {
+      let col1 = linhas[i][1] ? linhas[i][1].trim() : "";
+      let col2 = linhas[i][2] ? linhas[i][2].trim() : "";
+      let valorDebito = linhas[i][3] ? linhas[i][3].trim() : "R$ 0,00";
+      
+      // BLINDAGEM: Se o arquivo não tiver dados suficientes ou repetir o nome da empresa nas colunas 1 e 2
+      let origemDebito = "Dívida Ativa União";
+      let tipoDebito = "Fisconet / Regularize";
+
+      // Se a coluna 1 e 2 não forem parecidas com o nome da empresa e não estiverem vazias, usa o dado do CSV
+      if (col1 && col1.length < 40 && !col1.includes("LTDA") && !col1.includes("S/A")) {
+        origemDebito = col1;
+      }
+      if (col2 && col2.length < 40 && !col2.includes("LTDA") && !col2.includes("S/A") && !col2.includes("Não Especificado")) {
+        tipoDebito = col2;
+      }
+      
+      dados.push({ 
+        cnpj: cnpjLimpo, 
+        valor: valorDebito,
+        origem: origemDebito,
+        tipo: tipoDebito
+      });
     }
   }
-  return executarProcessamento(dados, prospector);
+  return Array.isArray(dados) && dados.length > 0 ? executarProcessamento(dados, prospector) : { resultados: [] };
 }
 
-function processarListaManual(lista, prospector) {
-  const dados = lista.map(c => ({ cnpj: c.replace(/\D/g, ''), valor: "R$ 0,00" }));
+function processarListaManual(lista, prospector, cnpjsJaExistentes) {
+  const dados = lista
+    .map(c => c.replace(/\D/g, ''))
+    .filter(cnpj => cnpj.length === 14 && !cnpjsJaExistentes.includes(cnpj))
+    .map(cnpj => ({ cnpj: cnpj, valor: "R$ 0,00", origem: "Consulta Manual", tipo: "Geral / Extraído" }));
+    
   return executarProcessamento(dados, prospector);
 }
 
@@ -84,14 +112,21 @@ function executarProcessamento(objetosCnpj, prospector) {
       const info = buscarDadosEmpresa(obj.cnpj);
       if (info && (info.telefoneValido || info.emailValido)) {
         info.divida = obj.valor;
+        info.origemDivida = obj.origem;
+        info.tipoDivida = obj.tipo;
         info.prospector = prospector;
         info.urlPasta = urlPasta;
         resultados.push(info);
-        sheet.appendRow([new Date(), info.cnpj, info.razao, info.situacao, info.capital, info.endereco, info.telefone, info.email, info.status, info.divida, info.prospector, info.urlPasta]);
+        
+        sheet.appendRow([
+          new Date(), info.cnpj, info.razao, info.situacao, 
+          info.capital, info.endereco, info.telefone, info.email, 
+          info.status, info.divida, info.origemDivida, info.tipoDivida, info.prospector, info.urlPasta, info.cidade
+        ]);
       }
     } catch (e) {}
   });
-  return { resultados: resultados, urlPlanilha: ss.getUrl() };
+  return { resultados: resultados };
 }
 
 function buscarDadosEmpresa(cnpj) {
@@ -110,6 +145,7 @@ function buscarDadosEmpresa(cnpj) {
     telefoneValido: !!data.ddd_telefone_1,
     emailValido: !!data.email,
     endereco: `${data.logradouro || ''}, ${data.numero || ''} - ${data.municipio || ''}/${data.uf || ''}`,
+    cidade: data.municipio || "N/A",
     socios: data.qsa ? data.qsa.map(s => s.nome_socio).join(' | ') : "N/A",
     status: resC.getResponseCode() !== 200 ? "Possível Débito" : "Regular"
   };

@@ -6,30 +6,40 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
   <style>
-    body { background: #0f172a; color: white; font-size: 11px; font-family: sans-serif; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
-    .btn-info { background: #06b6d4; border: none; font-weight: bold; color: #0f172a; }
-    .progress { height: 12px; background: #334155; display: none; overflow: hidden; border-radius: 6px; }
-    .progress-bar { background-color: #06b6d4 !important; width: 0%; transition: width 0.4s; }
-    .table { color: #cbd5e1; font-size: 10px; }
-    .input-money { background: #0f172a; border: 1px solid #06b6d4; color: #f43f5e; font-weight: bold; width: 100%; text-align: right; border-radius: 4px; }
-    .txt-sec { font-size: 9px; color: #94a3b8; }
-    .led-verde { height: 8px; width: 8px; background: #10b981; border-radius: 50%; display: inline-block; }
-    .led-vermelho { height: 8px; width: 8px; background: #f43f5e; border-radius: 50%; display: inline-block; }
-    .item-equipe { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #334155; }
-    .btn-remover { color: #f43f5e; cursor: pointer; border: none; background: none; font-weight: bold; }
-    /* Nova classe para legibilidade do telefone */
-    .phone-highlight { color: #34d399; font-family: 'Courier New', Courier, monospace; font-weight: bold; font-size: 11px; }
+    body { background: #050505; color: #f5f5f5; font-size: 12px; font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, sans-serif; }
+    .card { background: #111111; border: 1px solid #2a2a2a; border-radius: 14px; }
+    .btn-light { background: #f5f5f5; color: #111111; font-weight: 700; border: 1px solid #d6d6d6; }
+    .btn-light:hover, .btn-outline-light:hover { background: #ffffff; color: #111111; }
+    .btn-outline-light { color: #f5f5f5; border-color: #6a6a6a; }
+    .btn-outline-light:hover { border-color: #f5f5f5; }
+    .form-control, .form-select { background: #090909; color: #f5f5f5; border: 1px solid #333333; }
+    .form-control:focus, .form-select:focus { border-color: #888888; box-shadow: none; background: #090909; color: #f5f5f5; }
+    .progress { height: 12px; background: #1d1d1d; display: none; overflow: hidden; border-radius: 8px; }
+    .progress-bar { background-color: #f5f5f5 !important; width: 0%; transition: width 0.4s; }
+    .table { color: #e6e6e6; font-size: 11px; }
+    .table thead th { background: #1b1b1b; color: #f5f5f5; border-bottom: 2px solid #2b2b2b; }
+    .table tbody tr { border-bottom: 1px solid #222; }
+    .input-money { background: #090909; border: 1px solid #333333; color: #f5f5f5; font-weight: 700; width: 100%; text-align: right; border-radius: 6px; }
+    .txt-sec { font-size: 9px; color: #b5b5b5; }
+    .led-verde { height: 8px; width: 8px; background: #ffffff; border-radius: 50%; display: inline-block; }
+    .led-vermelho { height: 8px; width: 8px; background: #d9d9d9; border-radius: 50%; display: inline-block; }
+    .item-equipe { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #222222; }
+    .btn-remover { color: #bbbbbb; cursor: pointer; border: none; background: none; font-weight: bold; }
+    .btn-remover:hover { color: #ffffff; }
+    .phone-highlight { color: #f5f5f5; font-family: monospace; font-weight: 700; }
+    .table a { color: #f5f5f5; text-decoration: none; }
+    .table a:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
   <div class="container-fluid py-4">
-    <div class="card p-4">
+    <div class="card p-4 shadow-lg">
       <div class="d-flex justify-content-between mb-3">
-        <h5 class="text-info m-0 font-monospace">INTEGRA TAX | SISTEMA DE AUDITORIA</h5>
+        <h5 class="m-0 fw-semibold text-light" style="letter-spacing: .04em;">INTEGRA TAX | AUDITORIA TRIBUTÁRIA</h5>
         <div id="acoes" style="display:none;">
-          <button class="btn btn-danger btn-sm" onclick="exportarPDF()">GERAR PDF</button>
-          <button class="btn btn-outline-warning btn-sm" onclick="limpar()">LIMPAR</button>
+          <button class="btn btn-light btn-sm me-1" onclick="gerarRelatorioCidades()">📊 CIDADES</button>
+          <button class="btn btn-outline-light btn-sm me-1" onclick="exportarPDF()">📄 GERAR PDF</button>
+          <button class="btn btn-outline-light btn-sm" onclick="limpar()">🧹 LIMPAR</button>
         </div>
       </div>
 
@@ -38,22 +48,22 @@
           <div class="mb-3 p-2 border border-secondary rounded">
             <label class="txt-sec mb-1">Novo Prospector:</label>
             <div class="input-group input-group-sm mb-2">
-              <input type="text" id="novoNome" class="form-control bg-dark text-info" placeholder="Nome...">
-              <button class="btn btn-info" onclick="salvarProspector()">+</button>
+              <input type="text" id="novoNome" class="form-control" placeholder="Nome...">
+              <button class="btn btn-light" onclick="salvarProspector()">+</button>
             </div>
-            <div id="listaGerenciar" class="bg-dark p-2 rounded" style="max-height: 100px; overflow-y: auto;"></div>
+            <div id="listaGerenciar" class="bg-black p-2 rounded" style="max-height: 80px; overflow-y: auto;"></div>
           </div>
 
           <label class="txt-sec mb-1">Responsável Selecionado:</label>
-          <select id="prospector" class="form-control form-control-sm bg-dark text-info mb-3"></select>
+          <select id="prospector" class="form-control form-control-sm mb-3"></select>
 
           <div class="p-2 border border-secondary rounded mb-3">
-            <input type="file" id="fileCsv" class="form-control form-control-sm bg-dark text-info mb-2" accept=".csv">
-            <button class="btn btn-outline-info btn-sm w-100" onclick="processar('csv')">LER CSV</button>
+            <input type="file" id="fileCsv" class="form-control form-control-sm mb-2" accept=".csv">
+            <button class="btn btn-outline-light btn-sm w-100" onclick="processar('csv')">LER CSV</button>
           </div>
           
-          <textarea id="txtCnpjs" class="form-control bg-dark text-info mb-2" rows="3" placeholder="CNPJs Manuais..."></textarea>
-          <button class="btn btn-info w-100" onclick="processar('manual')">PROCESSAR LISTA</button>
+          <textarea id="txtCnpjs" class="form-control mb-2" rows="3" placeholder="CNPJs Manuais..."></textarea>
+          <button class="btn btn-light w-100" onclick="processar('manual')">PROCESSAR LISTA</button>
 
           <div id="statusArea" class="mt-3" style="display:none;">
             <div class="progress"><div id="barra" class="progress-bar progress-bar-striped progress-bar-animated"></div></div>
@@ -64,7 +74,7 @@
           <div class="table-responsive">
             <table class="table table-dark table-bordered align-middle">
               <thead class="table-secondary text-dark">
-                <tr><th>Status</th><th>Empresa / Pasta</th><th>Contato / Detalhes</th><th style="width:150px;">Dívida</th></tr>
+                <tr><th>Status</th><th>Empresa</th><th>Contato / Cidade</th><th>Origem / Tipo de Débito</th><th style="width:130px;">Dívida</th></tr>
               </thead>
               <tbody id="corpo"></tbody>
             </table>
@@ -77,16 +87,11 @@
   <script>
     let dadosAcumulados = [];
 
-    // Função para formatar o telefone dinamicamente
     function formatarTelefone(tel) {
       if (!tel || tel === "N/A") return "N/A";
       let v = tel.replace(/\D/g, "");
-      if (v.length === 11) {
-        return "(" + v.substring(0, 2) + ") " + v.substring(2, 7) + "-" + v.substring(7);
-      } else if (v.length === 10) {
-        return "(" + v.substring(0, 2) + ") " + v.substring(2, 6) + "-" + v.substring(6);
-      }
-      return tel;
+      return v.length === 11 ? "(" + v.substring(0, 2) + ") " + v.substring(2, 7) + "-" + v.substring(7) : 
+             v.length === 10 ? "(" + v.substring(0, 2) + ") " + v.substring(2, 6) + "-" + v.substring(6) : tel;
     }
 
     window.onload = () => google.script.run.withSuccessHandler(atualizarInterface).listarProspectores();
@@ -104,7 +109,7 @@
       google.script.run.withSuccessHandler(nomes => {
         document.getElementById('novoNome').value = '';
         atualizarInterface(nomes);
-      }).withFailureHandler(err => alert(err.message)).cadastrarNovoProspector(nome);
+      }).cadastrarNovoProspector(nome);
     }
 
     function apagarProspector(n) { if(confirm(`Remover ${n}?`)) google.script.run.withSuccessHandler(atualizarInterface).removerProspector(n); }
@@ -112,23 +117,29 @@
     function processar(tipo) {
       const resp = document.getElementById('prospector').value;
       if(!resp) return alert("Selecione um responsável!");
+      const cnpjsJaProcessados = dadosAcumulados.map(d => d.cnpj);
+      
       document.getElementById('statusArea').style.display = 'block';
       document.querySelector('.progress').style.display = 'flex';
       document.getElementById('barra').style.width = '30%';
 
       const cb = res => {
         document.getElementById('barra').style.width = '100%';
-        dadosAcumulados = [...dadosAcumulados, ...res.resultados];
+        if(!res.resultados || res.resultados.length === 0) alert("Nenhum CNPJ novo ou válido encontrado.");
+        dadosAcumulados = [...dadosAcumulados, ...(res.resultados || [])];
         renderizarTabela();
         setTimeout(() => document.getElementById('statusArea').style.display = 'none', 800);
       };
 
       if(tipo === 'csv') {
+        const file = document.getElementById('fileCsv').files[0];
+        if(!file) return alert("Selecione o arquivo CSV!");
         const reader = new FileReader();
-        reader.onload = e => google.script.run.withSuccessHandler(cb).processarArquivoCSV(e.target.result, resp);
-        reader.readAsText(document.getElementById('fileCsv').files[0], 'ISO-8859-1');
+        reader.onload = e => google.script.run.withSuccessHandler(cb).processarArquivoCSV(e.target.result, resp, cnpjsJaProcessados);
+        reader.readAsText(file, 'ISO-8859-1');
       } else {
-        google.script.run.withSuccessHandler(cb).processarListaManual(document.getElementById('txtCnpjs').value.split('\n'), resp);
+        const lista = document.getElementById('txtCnpjs').value.split('\n');
+        google.script.run.withSuccessHandler(cb).processarListaManual(lista, resp, cnpjsJaProcessados);
       }
     }
 
@@ -137,45 +148,48 @@
       document.getElementById('corpo').innerHTML = dadosAcumulados.map((d, i) => `
         <tr>
           <td class="text-center"><span class="${d.status === 'Possível Débito' ? 'led-vermelho' : 'led-verde'}"></span><br><span class="txt-sec">${d.status}</span></td>
+          <td><strong>${d.razao}</strong><br><span class="txt-sec">${d.cnpj}</span><br><a href="${d.urlPasta}" target="_blank" style="font-size:8px;">📂 Abrir Pasta</a></td>
+          <td><span class="phone-highlight">${formatarTelefone(d.telefone)}</span><br><span class="text-light">${d.cidade}</span></td>
           <td>
-            <strong>${d.razao}</strong><br><span class="text-info">${d.cnpj}</span><br>
-            <a href="${d.urlPasta}" target="_blank" class="btn btn-outline-info btn-sm py-0 mt-1" style="font-size:8px;">📂 PASTA: ${d.prospector}</a>
+            <span class="badge bg-secondary text-truncate d-block mb-1" style="font-size:8px; max-width:180px;" title="${d.origemDivida}">${d.origemDivida}</span>
+            <span class="badge bg-light text-dark text-truncate d-block" style="font-size:8px; max-width:180px;" title="${d.tipoDivida}">${d.tipoDivida}</span>
           </td>
-          <td>
-            <small><strong class="phone-highlight">${formatarTelefone(d.telefone)}</strong> | <strong>${d.email}</strong></small><br>
-            <span class="txt-sec">${d.endereco}</span><br>
-            <span class="txt-sec text-warning">Sócios: ${d.socios}</span>
-          </td>
-          <td>
-            <input type="text" class="input-money" value="${d.divida}" onchange="dadosAcumulados[${i}].divida = this.value">
-            <div class="text-center mt-1"><span class="txt-sec">Cap. Social: ${d.capital}</span></div>
-          </td>
+          <td><input type="text" class="input-money" value="${d.divida}" onchange="dadosAcumulados[${i}].divida = this.value"></td>
         </tr>
       `).join('');
     }
 
-    function limpar() { dadosAcumulados = []; renderizarTabela(); document.getElementById('acoes').style.display = 'none'; }
-    
+    function gerarRelatorioCidades() {
+      const resumo = {};
+      dadosAcumulados.forEach(d => { resumo[d.cidade] = (resumo[d.cidade] || 0) + 1; });
+      let msg = "RESUMO DE ABRANGÊNCIA GEOGRÁFICA:\n\n";
+      for (const cidade in resumo) { msg += `📍 ${cidade}: ${resumo[cidade]} empresa(s)\n`; }
+      alert(msg);
+    }
+
+    // RESOLVIDO: O nome do responsável agora é impresso apenas uma vez no cabeçalho
     function exportarPDF() {
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('l', 'mm', 'a4');
       const responsavel = document.getElementById('prospector').value;
       
-      doc.setFontSize(16);
-      doc.text("Relatório de Auditoria - Integra Tax", 14, 15);
-      doc.setFontSize(11);
-      doc.text(`Responsável: ${responsavel}`, 14, 22);
+      doc.setFontSize(14);
+      doc.text("Relatório de Prospecção e Auditoria - Integra Tax", 14, 12);
+      doc.setFontSize(10);
+      doc.text(`Responsável Técnico: ${responsavel}  |  Data de Emissão: ${new Date().toLocaleDateString()}`, 14, 18);
 
       doc.autoTable({
-        startY: 35,
-        head: [['Empresa', 'CNPJ', 'Contato', 'Responsável', 'Dívida', 'Sócios']],
-        body: dadosAcumulados.map(d => [d.razao, d.cnpj, `${formatarTelefone(d.telefone)}\n${d.email}`, d.prospector, d.divida, d.socios]),
-        styles: { fontSize: 7 },
+        startY: 24,
+        head: [['Razão Social', 'CNPJ', 'Cidade', 'Contato', 'Origem da Dívida', 'Tipo de Débito', 'Valor Consolidado']],
+        body: dadosAcumulados.map(d => [d.razao, d.cnpj, d.cidade, `${formatarTelefone(d.telefone)}\n${d.email}`, d.origemDivida, d.tipoDivida, d.divida]),
+        styles: { fontSize: 6.5, cellPadding: 1.5 },
         headStyles: { fillColor: [6, 182, 212] }
       });
       
-      doc.save(`Relatorio_${responsavel}.pdf`);
+      doc.save(`Relatorio_Auditoria_${responsavel}.pdf`);
     }
+
+    function limpar() { if(confirm("Limpar dados da sessão?")) { dadosAcumulados = []; renderizarTabela(); document.getElementById('acoes').style.display = 'none'; } }
   </script>
 </body>
-</html> ""
+</html>
